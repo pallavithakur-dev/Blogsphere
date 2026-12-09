@@ -6,6 +6,9 @@ const morgan = require("morgan");
 const connectDB = require("./config/db");
 const errorHandler = require("./middleware/errorHandler");
 const notFound = require("./middleware/notFound");
+const blogRoutes = require("./routes/blog");
+const categoryRoutes = require("./routes/category");
+const authRoutes = require("./routes/auth");
 
 dotenv.config();
 
@@ -28,6 +31,11 @@ app.get("/health", (req, res) => {
         message: "BlogSphere Server is running"
     });
 });
+
+// API Routes
+app.use("/api/v1/blogs", blogRoutes);
+app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/auth", authRoutes);
 
 // 404 Middleware
 app.use(notFound);
