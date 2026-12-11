@@ -3,10 +3,20 @@ const router = express.Router();
 
 const {
     registerUser,
-    loginUser
+    loginUser,
+    getMe,
+    changePassword
 } = require("../controllers/auth");
 
-router.post("/register", registerUser);
-router.post("/login", loginUser);
+const { protect } = require("../middleware/authMiddleware");
+const authLimiter = require("../middleware/rateLimiter");
+
+// Public Routes
+router.post("/register", authLimiter, registerUser);
+router.post("/login", authLimiter, loginUser);
+
+// Protected Routes
+router.get("/me", protect, getMe);
+router.put("/change-password", protect, changePassword);
 
 module.exports = router;

@@ -1,14 +1,5 @@
 const User = require("../models/User");
-const jwt = require("jsonwebtoken");
-
-// Generate JWT Token
-const generateToken = (id) => {
-    return jwt.sign(
-        { id },
-        process.env.JWT_SECRET,
-        { expiresIn: "7d" }
-    );
-};
+const generateToken = require("../utils/generateToken");
 
 // Register User
 const registerUser = async (req, res, next) => {
@@ -44,6 +35,7 @@ const registerUser = async (req, res, next) => {
                 role: user.role
             }
         });
+
     } catch (error) {
         next(error);
     }
@@ -66,6 +58,11 @@ const loginUser = async (req, res, next) => {
             throw new Error("Invalid email or password");
         }
 
+        if (!user.isActive) {
+            res.status(403);
+            throw new Error("Your account is inactive");
+        }
+
         res.status(200).json({
             success: true,
             message: "Login successful",
@@ -77,6 +74,62 @@ const loginUser = async (req, res, next) => {
                 role: user.role
             }
         });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Get Logged-in User
+const getMe = async (req, res, next) => {
+    try {
+        res.status(200).json({
+            success: true,
+            user: req.user
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+// Change Password
+const changePassword = async (req, res, next) => {
+    try {
+        const { currentPassword, newPassword } = req.body;
+
+        if (!currentPassword || !newPassword) {
+            res.status(400);
+            throw new Error("Please provide current and new password");
+        }
+
+        if (newPassword.length < 6) {
+            res.status(400);
+            throw new Error("New password must be at least 6 characters");
+        }
+
+        const user = await User.findById(req.user._id);
+
+        if (!user) {
+            res.status(404);
+            throw new Error("User not found");
+        }
+
+        const isMatch = await user.comparePassword(currentPassword);
+
+        if (!isMatch) {
+            res.status(401);
+            throw new Error("Current password is incorrect");
+        }
+
+        user.password = newPassword;
+
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: "Password changed successfully"
+        });
+
     } catch (error) {
         next(error);
     }
@@ -84,5 +137,7 @@ const loginUser = async (req, res, next) => {
 
 module.exports = {
     registerUser,
-    loginUser
+    loginUser,
+    getMe,
+    changePassword
 };

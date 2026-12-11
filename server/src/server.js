@@ -8,6 +8,7 @@ const errorHandler = require("./middleware/errorHandler");
 const notFound = require("./middleware/notFound");
 const blogRoutes = require("./routes/blog");
 const categoryRoutes = require("./routes/category");
+const userRoutes = require("./routes/user");
 const authRoutes = require("./routes/auth");
 
 dotenv.config();
@@ -36,6 +37,7 @@ app.get("/health", (req, res) => {
 app.use("/api/v1/blogs", blogRoutes);
 app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/users", userRoutes);
 
 // 404 Middleware
 app.use(notFound);
