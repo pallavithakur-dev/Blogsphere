@@ -2,10 +2,12 @@ const Blog = require("../models/Blog");
 const Comment = require("../models/Comment");
 const Like = require("../models/Like");
 const Bookmark = require("../models/Bookmark");
+const Category = require("../models/Category");
 const slugify = require("../utils/slugify");
 
 
 // GET ALL PUBLISHED BLOGS
+// Route 11 - Get All Blogs (Search, Filter, Sort, Pagination)
 const getBlogs = async (req, res, next) => {
   try {
     const {
@@ -17,23 +19,50 @@ const getBlogs = async (req, res, next) => {
       limit = 6,
     } = req.query;
 
+    // Only published blogs
     const filter = { status: "published" };
 
+    // Search by title, excerpt and content
     if (search) {
       filter.$or = [
         { title: { $regex: search, $options: "i" } },
         { excerpt: { $regex: search, $options: "i" } },
+        { content: { $regex: search, $options: "i" } },
       ];
     }
 
-    if (category) filter.category = category;
-    if (tag) filter.tags = tag;
+    // Filter by category ID or slug
+    if (category) {
+      let categoryDoc;
 
+      if (/^[0-9a-fA-F]{24}$/.test(category)) {
+        categoryDoc = await Category.findById(category);
+      } else {
+        categoryDoc = await Category.findOne({
+          slug: category.toLowerCase(),
+        });
+      }
+
+      filter.category = categoryDoc ? categoryDoc._id : null;
+    }
+
+    // Filter by tag
+    if (tag) {
+      filter.tags = tag;
+    }
+
+    // Sorting
     let sortOption = { createdAt: -1 };
 
-    if (sort === "oldest") sortOption = { createdAt: 1 };
-    if (sort === "popular") sortOption = { viewsCount: -1 };
+    if (sort === "oldest") {
+      sortOption = { createdAt: 1 };
+    } else if (sort === "mostViewed") {
+      sortOption = { viewsCount: -1 };
+    } else if (sort === "mostLiked") {
+      sortOption = { likesCount: -1 };
+    }
 
+    // Pagination
     const currentPage = Math.max(1, Number(page) || 1);
     const perPage = Math.min(50, Math.max(1, Number(limit) || 6));
 
