@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const { protect } = require("../middleware/authMiddleware");
 
 const {
   getBlogs,
@@ -8,7 +9,15 @@ const {
   getBlogBySlug,
   getBlogById,
   increaseBlogViews,
-  getAllTags
+  getAllTags,
+  createBlog,
+  updateBlog,
+  deleteBlog,
+  publishBlog,
+  unpublishBlog,
+  getMyBlogs,
+  getMyDrafts,
+  getMyBlogStats,
 } = require("../controllers/blog");
 
 // Route 11 - Get all published blogs
@@ -22,6 +31,29 @@ router.get("/recent", getRecentBlogs);
 
 //all tags-->
 router.get("/tags", getAllTags);
+
+// Create Blog (Protected Route)
+router.post("/", protect, createBlog);
+
+router.put("/:id", protect, updateBlog);
+
+// Delete Blog (Protected Route)
+router.delete("/:id", protect, deleteBlog);
+
+// Publish Blog (Protected Route)
+router.patch("/:id/publish", protect, publishBlog);
+
+// Unpublish Blog (Protected Route)
+router.patch("/:id/unpublish", protect, unpublishBlog);
+
+// Get My All Blogs (Protected Route)
+router.get("/my/all", protect, getMyBlogs);
+
+// Get My Drafts (Protected Route)
+router.get("/my/drafts", protect, getMyDrafts);
+
+// Get My Blog Stats (Protected Route)
+router.get("/my/stats", protect, getMyBlogStats);
 
 // Route 14 - Blog by slug
 router.get("/slug/:slug", getBlogBySlug);
