@@ -19,6 +19,15 @@ const {
   getMyDrafts,
   getMyBlogStats,
 } = require("../controllers/blog");
+const {
+  likeBlog,
+  unlikeBlog,
+  getLikeStatus,
+} = require("../controllers/like");
+const {
+  getComments,
+  createComment,
+} = require("../controllers/comment");
 
 // Route 11 - Get all published blogs
 router.get("/", getBlogs);
@@ -54,6 +63,21 @@ router.get("/my/drafts", protect, getMyDrafts);
 
 // Get My Blog Stats (Protected Route)
 router.get("/my/stats", protect, getMyBlogStats);
+
+// Route 25 - Get Comments
+router.get("/:id/comments", getComments);
+
+// Route 26 - Add Comment
+router.post("/:id/comments", protect, createComment);
+
+// Route 29 - Like Blog
+router.post("/:id/like", protect, likeBlog);
+
+// Route 30 - Unlike Blog
+router.delete("/:id/like", protect, unlikeBlog);
+
+// Route 31 - Get Like Status
+router.get("/:id/like-status", protect, getLikeStatus);
 
 // Route 14 - Blog by slug
 router.get("/slug/:slug", getBlogBySlug);

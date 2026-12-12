@@ -10,6 +10,8 @@ const blogRoutes = require("./routes/blog");
 const categoryRoutes = require("./routes/category");
 const userRoutes = require("./routes/user");
 const authRoutes = require("./routes/auth");
+const commentRoutes = require("./routes/comment");
+const bookmarkRoutes = require("./routes/bookmark");
 
 dotenv.config();
 
@@ -37,6 +39,8 @@ app.get("/health", (req, res) => {
 app.use("/api/v1/blogs", blogRoutes);
 app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/comments", commentRoutes);
+app.use("/api/v1/bookmarks", bookmarkRoutes);
 app.use("/api/v1/users", userRoutes);
 
 // 404 Middleware
@@ -54,7 +58,7 @@ const startServer = async () => {
         await connectDB();
 
         app.listen(PORT, () => {
-            console.log(`BlogSphere Server running on port ${PORT}`);
+           console.log(`BlogSphere Server running on port ${PORT}`);
         });
 
     } catch (error) {
