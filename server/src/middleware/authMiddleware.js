@@ -14,9 +14,11 @@ const protect = async (req, res, next) => {
             token = req.headers.authorization.split(" ")[1];
         }
 
+        // Check Token
         if (!token) {
-            res.status(401);
-            throw new Error("Not authorized, no token provided");
+            const error = new Error("Not authorized, no token provided");
+            error.statusCode = 401;
+            throw error;
         }
 
         // Verify JWT Token
@@ -26,14 +28,16 @@ const protect = async (req, res, next) => {
         const user = await User.findById(decoded.id).select("-password");
 
         if (!user) {
-            res.status(401);
-            throw new Error("User not found");
+            const error = new Error("User not found");
+            error.statusCode = 401;
+            throw error;
         }
 
         // Check Account Status
         if (!user.isActive) {
-            res.status(403);
-            throw new Error("Your account is inactive");
+            const error = new Error("Your account is inactive");
+            error.statusCode = 403;
+            throw error;
         }
 
         // Attach User
@@ -42,11 +46,13 @@ const protect = async (req, res, next) => {
         next();
 
     } catch (error) {
+
+        // Handle JWT Errors
         if (
             error.name === "JsonWebTokenError" ||
             error.name === "TokenExpiredError"
         ) {
-            res.status(401);
+            error.statusCode = 401;
             error.message = "Not authorized, invalid or expired token";
         }
 

@@ -12,7 +12,8 @@ const userRoutes = require("./routes/user");
 const authRoutes = require("./routes/auth");
 const commentRoutes = require("./routes/comment");
 const bookmarkRoutes = require("./routes/bookmark");
-
+const adminRoutes = require("./routes/admin");
+const inquiryRoutes = require("./routes/inquiry");
 dotenv.config();
 
 const app = express();
@@ -42,6 +43,8 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/comments", commentRoutes);
 app.use("/api/v1/bookmarks", bookmarkRoutes);
 app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/admin", adminRoutes);
+app.use("/api/v1/inquiries", inquiryRoutes);
 
 // 404 Middleware
 app.use(notFound);
